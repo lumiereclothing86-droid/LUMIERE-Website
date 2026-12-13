@@ -1,0 +1,313 @@
+f<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>LUMIERE | The Art of Dressing</title>
+
+<style>
+@import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:wght@400;500;600&display=swap');
+
+*{margin:0;padding:0;box-sizing:border-box}
+body{font-family:'DM Sans',sans-serif;background:#fffefa;color:#29251f}
+header{height:82px;padding:0 7%;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid #eee9e1;background:#fffefa}
+.logo{font-family:'Playfair Display',serif;font-size:29px;letter-spacing:5px}
+nav{display:flex;gap:30px}
+nav a{color:#39342e;text-decoration:none;font-size:12px;letter-spacing:1px}
+.actions{display:flex;gap:20px;align-items:center}
+.actions button{border:0;background:none;font-size:13px;cursor:pointer}
+.hero{margin:24px auto;width:92%;min-height:510px;background:linear-gradient(90deg,rgba(30,24,20,.48),rgba(30,24,20,.02)),url('https://images.unsplash.com/photo-1539109136881-3be0616acf4b?w=1800') center/cover;display:flex;align-items:center;padding:8%;color:white}
+.hero-content{max-width:490px}
+.eyebrow{font-size:11px;letter-spacing:4px;text-transform:uppercase;margin-bottom:22px}
+.hero h1{font-family:'Playfair Display',serif;font-size:clamp(42px,6vw,76px);font-weight:400;line-height:1.1;margin-bottom:22px}
+.hero p{font-size:14px;line-height:1.8;margin-bottom:30px}
+.btn{display:inline-block;background:#fffefa;color:#29251f;text-decoration:none;padding:16px 30px;font-size:11px;letter-spacing:2px;text-transform:uppercase;border:0;cursor:pointer}
+.section{padding:75px 7%}
+.section-head{text-align:center;margin-bottom:38px}
+.section-head small{letter-spacing:3px;color:#a18b70;font-size:10px}
+.section-head h2{font-family:'Playfair Display',serif;font-size:39px;font-weight:400;margin-top:12px}
+.categories{display:grid;grid-template-columns:repeat(3,1fr);gap:18px}
+.category{height:340px;position:relative;overflow:hidden;background:#eee}
+.category img{width:100%;height:100%;object-fit:cover;transition:.6s}
+.category:hover img{transform:scale(1.05)}
+.category span{position:absolute;bottom:24px;left:24px;color:white;font-family:'Playfair Display',serif;font-size:27px;text-shadow:0 1px 8px #333}
+.products{display:grid;grid-template-columns:repeat(4,1fr);gap:22px}
+.product img{width:100%;height:310px;object-fit:cover;background:#eee}
+.product h3{font-size:13px;font-weight:500;margin-top:14px}
+.product p{font-size:13px;color:#92795f;margin-top:7px}
+.product button{margin-top:12px;width:100%;padding:12px;border:1px solid #d9cfc1;background:transparent;cursor:pointer;font-size:10px;letter-spacing:1px}
+.product button:hover{background:#29251f;color:white}
+.story{background:#f3eee7;padding:75px 12%;text-align:center}
+.story h2{font-family:'Playfair Display',serif;font-size:38px;font-weight:400;margin-bottom:17px}
+.story p{max-width:600px;margin:auto;font-size:13px;line-height:2;color:#70675c}
+footer{background:#29251f;color:#fff;padding:45px 7%;display:flex;justify-content:space-between;gap:20px;flex-wrap:wrap}
+footer h2{font-family:'Playfair Display',serif;letter-spacing:4px;font-weight:400}
+footer p{font-size:11px;color:#d1c8bc;margin-top:12px}
+#cart{position:fixed;right:0;top:0;height:100%;width:min(380px,90%);background:#fffefa;z-index:10;box-shadow:-5px 0 30px #0002;padding:25px;transform:translateX(110%);transition:.3s}
+#cart.open{transform:translateX(0)}
+.cart-head{display:flex;justify-content:space-between;margin-bottom:25px}
+#cartItems{font-size:13px;line-height:2}
+#cartTotal{margin-top:20px;font-weight:600}
+.close{border:0;background:none;font-size:22px;cursor:pointer}
+@media(max-width:800px){
+ nav{display:none}
+ .hero{min-height:440px}
+ .categories{grid-template-columns:1fr}
+ .category{height:300px}
+ .products{grid-template-columns:repeat(2,1fr);gap:13px}
+ .product img{height:230px}
+ .section{padding:55px 5%}
+}
+@media(max-width:420px){
+ .logo{font-size:22px;letter-spacing:3px}
+ .hero{min-height:400px}
+ .products{grid-template-columns:1fr 1fr}
+ .product img{height:190px}
+}
+</style>
+</head>
+
+<body>
+
+<header>
+ <div class="logo">LUMIÈRE</div>
+ <nav>
+  <a href="#">HOME</a>
+  <a href="#categories">COLLECTIONS</a>
+  <a href="#products">NEW ARRIVALS</a>
+  <a href="#story">OUR STORY</a>
+ </nav>
+ <div class="actions">
+  <button onclick="openCart()">BAG (<span id="count">0</span>)</button>
+ </div>
+</header>
+
+<section class="hero">
+ <div class="hero-content">
+  <div class="eyebrow">THE NEW SEASON · 2026</div>
+  <h1>Elegance in Every Detail.</h1>
+  <p>Discover thoughtfully selected fashion that celebrates confidence, beauty and timeless style.</p>
+  <a href="#products" class="btn">Explore Collection</a>
+ </div>
+</section>
+
+<section class="section" id="categories">
+ <div class="section-head">
+  <small>CURATED FOR YOU</small>
+  <h2>Explore Collections</h2>
+ </div>
+ <div class="categories">
+  <div class="category">
+   <img src="https://images.unsplash.com/photo-1483985988355-763728e1935b?w=700" alt="Fashion collection">
+   <span>Everyday Elegance</span>
+  </div>
+  <div class="category">
+   <img src="https://images.unsplash.com/photo-1539109136881-3be0616acf4b?w=700" alt="Women's fashion">
+   <span>Statement Pieces</span>
+  </div>
+  <div class="category">
+   <img src="https://images.unsplash.com/photo-1490481651871-ab68de25d43d?w=700" alt="Fashion style">
+   <span>Timeless Style</span>
+  </div>
+ </div>
+</section>
+
+<section class="section" id="products">
+ <div class="section-head">
+  <small>THE LATEST EDIT</small>
+  <h2>New Arrivals</h2>
+ </div>
+ <div class="products" id="productGrid"></div>
+</section>
+
+<section class="story" id="story">
+ <h2>Style That Speaks.</h2>
+ <p>At LUMIÈRE, we believe fashion is more than what you wear. It is an expression of who you are. Discover pieces made to make every moment feel special.</p>
+</section>
+
+<footer>
+ <div>
+  <h2>LUMIÈRE</h2>
+  <p>THE ART OF DRESSING.</p>
+ </div>
+ <div>
+  <p>CONTACT · CUSTOMER CARE · INSTAGRAM</p>
+  <p>© 2026 LUMIÈRE. ALL RIGHTS RESERVED.</p>
+ </div>
+</footer>
+
+<div id="cart">
+ <div class="cart-head">
+  <h2 style="font-family:Georgia;font-weight:400">Your Shopping Bag</h2>
+  <button class="close" onclick="closeCart()">×</button>
+ </div>
+ <div id="cartItems">Your bag is empty.</div>
+ <div id="cartTotal">Total: Rs. 0</div>
+<button onclick="openCheckout()">PROCEED TO CHECKOUT</button>
+</div>
+
+<script>
+let products = [
+ {name:"The Classic Ensemble",price:4500,image:"photo-1539109136881-3be0616acf4b"},
+ {name:"Elegant Daywear",price:3800,image:"photo-1483985988355-763728e1935b"},
+ {name:"The Signature Look",price:5200,image:"photo-1490481651871-ab68de25d43d"},
+ {name:"Modern Muse",price:4200,image:"photo-1529139574466-a303027c1d8b"}
+];
+
+let cart=[];
+window.cart = cart;
+function renderProducts(){
+ document.getElementById("productGrid").innerHTML=products.map((p,i)=>{
+  const imageUrl = p.image && p.image.startsWith("http")
+   ? p.image
+   : `https://images.unsplash.com/${p.image}?w=600`;
+
+  return `
+ <div class="product">
+  <img src="${imageUrl}" alt="${p.name}">
+  <h3>${p.name}</h3>
+  <p>Rs. ${p.price.toLocaleString("en-PK")}</p>
+  <button onclick="addToCart(${i})">ADD TO BAG</button>
+ </div>
+ `;
+ }).join("");
+}
+window.setStoreProducts = function(newProducts){
+ products = newProducts;
+ renderProducts();
+};
+
+window.addToCart = function(i){
+ cart.push(products[i]);
+ document.getElementById("count").textContent=cart.length;
+ renderCart();
+};
+
+function renderCart(){
+  window.renderCart = renderCart;
+ document.getElementById("cartItems").innerHTML=cart.length
+ ? cart.map((p,i)=>`<p>${p.name} — Rs. ${p.price.toLocaleString("en-PK")} <button onclick="removeItem(${i})">Remove</button></p>`).join("")
+ : "Your bag is empty.";
+ let total=cart.reduce((sum,p)=>sum+p.price,0);
+ document.getElementById("cartTotal").textContent="Total: Rs. "+total.toLocaleString("en-PK");
+}
+
+function removeItem(i){
+ cart.splice(i,1);
+ document.getElementById("count").textContent=cart.length;
+ renderCart();
+}
+
+function openCart(){document.getElementById("cart").classList.add("open")}
+function closeCart(){document.getElementById("cart").classList.remove("open")}
+
+function openCheckout(){
+  document.getElementById("cart").classList.remove("open");
+  document.getElementById("checkout").style.display="block";
+}
+renderProducts();
+</script>
+<div id="checkout" style="display:none; padding:25px; max-width:500px; margin:30px auto; background:#fff; border:1px solid #ddd;">
+  <h2>Checkout</h2>
+
+  <form id="checkoutForm">
+    <input type="text" id="customerName" placeholder="Full Name" required style="width:100%; padding:12px; margin:8px 0;">
+
+    <input type="tel" id="customerPhone" placeholder="Phone Number" required style="width:100%; padding:12px; margin:8px 0;">
+
+    <input type="text" id="customerCity" placeholder="City" required style="width:100%; padding:12px; margin:8px 0;">
+
+    <textarea id="customerAddress" placeholder="Complete Delivery Address" required style="width:100%; padding:12px; margin:8px 0;"></textarea>
+
+    <h3>Payment Method</h3>
+
+    <select id="paymentMethod" required style="width:100%; padding:12px;">
+      <option value="COD">Cash on Delivery</option>
+      <option value="Online Payment">Online Payment</option>
+    </select>
+
+    <button type="submit">PLACE ORDER</button>
+  </form>
+</div>
+<script type="module">
+  // Import the functions you need from the SDKs you need
+  import { initializeApp } from "https://www.gstatic.com/firebasejs/13.5.0/firebase-app.js";
+  import { getFirestore, collection, onSnapshot, addDoc } from "https://www.gstatic.com/firebasejs/13.5.0/firebase-firestore.js";
+  import { getAnalytics } from "https://www.gstatic.com/firebasejs/13.5.0/firebase-analytics.js";
+  // TODO: Add SDKs for Firebase products that you want to use
+  // https://firebase.google.com/docs/web/setup#available-libraries
+
+  // Your web app's Firebase configuration
+  // For Firebase JS SDK v7.20.0 and later, measurementId is optional
+  const firebaseConfig = {
+    apiKey: "AIzaSyC3gPsKRcrvKG3psHZ-4ixLJ2g_8U2fTmo",
+    authDomain: "lumiere-store-2c348.firebaseapp.com",
+    projectId: "lumiere-store-2c348",
+    storageBucket: "lumiere-store-2c348.firebasestorage.app",
+    messagingSenderId: "984674090643",
+    appId: "1:984674090643:web:b7818c740eb7326651d766",
+    measurementId: "G-1ZLVLS2H4E"
+  };
+
+  // Initialize Firebase
+  const app = initializeApp(firebaseConfig);
+  const db = getFirestore(app);
+  document.getElementById("checkoutForm").addEventListener("submit", async function(e) {
+  e.preventDefault();
+
+  if (window.cart.length === 0) {
+    alert("Your bag is empty!");
+    return;
+  }
+
+  const order = {
+    name: document.getElementById("customerName").value,
+    phone: document.getElementById("customerPhone").value,
+    city: document.getElementById("customerCity").value,
+    address: document.getElementById("customerAddress").value,
+    payment: document.getElementById("paymentMethod").value,
+    products: window.cart.map(item => ({
+      name: item.name,
+      price: Number(item.price),
+      image: item.image
+    })),
+    total: window.cart.reduce((sum, item) => sum + Number(item.price), 0),
+    date: new Date().toISOString(),
+    status: "Pending"
+  };
+
+  try {
+    await addDoc(collection(db, "orders"), order);
+    alert("Order placed successfully!");
+
+    window.cart.length = 0;
+    document.getElementById("count").textContent = "0";
+    document.getElementById("checkoutForm").reset();
+    document.getElementById("checkout").style.display = "none";
+    window.renderCart();
+
+  } catch (error) {
+    console.error("Order Error:", error);
+    alert("Order failed: " + error.message);
+  }
+});
+  onSnapshot(collection(db, "products"), (snapshot) => {
+  const firestoreProducts = snapshot.docs.map(doc => {
+    const data = doc.data();
+    return {
+      name: data.name,
+      price: Number(data.price),
+      image: data.image
+    };
+  });
+
+  if (firestoreProducts.length > 0) {
+    window.setStoreProducts(firestoreProducts);
+  }
+}, (error) => {
+  console.error("Products load error:", error);
+});
+  const analytics = getAnalytics(app);
+</script>
+</body>
+</html>

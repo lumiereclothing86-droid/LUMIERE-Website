@@ -1,0 +1,782 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>LUMIÈRE | Admin Dashboard</title>
+
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+
+body{
+font-family:Arial,sans-serif;
+background:#f7f4ef;
+color:#29251f;
+}
+
+header{
+background:#29251f;
+color:white;
+padding:22px 7%;
+display:flex;
+justify-content:space-between;
+align-items:center;
+}
+
+.logo{
+font-family:Georgia,serif;
+letter-spacing:4px;
+font-size:25px;
+}
+
+.container{
+max-width:1050px;
+margin:45px auto;
+padding:0 20px;
+}
+
+h1{
+font-family:Georgia,serif;
+font-weight:400;
+font-size:35px;
+}
+
+.subtitle{
+color:#82786d;
+margin-top:10px;
+font-size:14px;
+}
+
+.panel{
+background:white;
+padding:30px;
+margin-top:30px;
+border:1px solid #e9e1d6;
+}
+
+h2{
+font-family:Georgia,serif;
+font-weight:400;
+margin-bottom:25px;
+}
+
+label{
+display:block;
+font-size:12px;
+margin-bottom:8px;
+color:#6c6257;
+}
+
+input{
+width:100%;
+padding:14px;
+border:1px solid #ded6ca;
+margin-bottom:20px;
+outline:none;
+}
+
+button{
+padding:13px 22px;
+background:#29251f;
+color:white;
+border:0;
+cursor:pointer;
+}
+
+button:hover{background:#80694f}
+
+.products{
+display:grid;
+grid-template-columns:repeat(3,1fr);
+gap:20px;
+margin-top:25px;
+}
+
+.card{
+background:white;
+border:1px solid #e9e1d6;
+padding:12px;
+min-width:0;
+}
+
+.card img{
+width:100%;
+height:220px;
+object-fit:cover;
+background:#eee;
+}
+
+.card h3{
+font-size:14px;
+margin:12px 0;
+}
+
+.price{
+color:#92795f;
+font-size:14px;
+margin-bottom:12px;
+}
+
+.card button{
+width:100%;
+margin-top:7px;
+font-size:11px;
+}
+
+.delete{background:#8b3939}
+
+.message{
+font-size:13px;
+margin-top:15px;
+line-height:1.6;
+}
+
+.hidden{display:none!important}
+
+.orders-list{
+display:grid;
+gap:18px;
+}
+
+.order-card{
+border:1px solid #e9e1d6;
+padding:20px;
+background:#fffefa;
+}
+
+.order-top{
+display:flex;
+justify-content:space-between;
+align-items:center;
+gap:12px;
+flex-wrap:wrap;
+margin-bottom:15px;
+}
+
+.order-top h3{
+font-size:17px;
+}
+
+.order-info{
+font-size:13px;
+line-height:1.9;
+color:#5f574e;
+overflow-wrap:anywhere;
+}
+
+.order-products{
+margin:14px 0;
+padding:12px;
+background:#f7f4ef;
+font-size:13px;
+line-height:1.8;
+}
+
+.order-total{
+font-weight:bold;
+margin-top:12px;
+font-size:16px;
+}
+
+.status{
+display:inline-block;
+padding:7px 12px;
+background:#f5ead4;
+color:#79551d;
+font-size:12px;
+}
+
+.status.completed{
+background:#e2f1e5;
+color:#28633a;
+}
+
+.complete-btn{
+margin-top:15px;
+background:#476b50;
+}
+
+.empty-message{
+color:#82786d;
+font-size:14px;
+}
+
+@media(max-width:650px){
+.products{grid-template-columns:repeat(2,1fr)}
+.container{margin:25px auto}
+.panel{padding:20px}
+h1{font-size:28px}
+.card img{height:150px}
+}
+</style>
+</head>
+
+<body>
+
+<header>
+<div class="logo">LUMIÈRE</div>
+<div>ADMIN PANEL</div>
+</header>
+
+<div class="container">
+
+<div id="loginPanel" class="panel">
+<h2>Admin Login</h2>
+
+<form id="loginForm">
+<label>Email Address</label>
+<input type="email" id="email" required>
+
+<label>Password</label>
+<input type="password" id="password" required>
+
+<button type="submit">LOGIN</button>
+<p class="message" id="loginMessage"></p>
+</form>
+</div>
+
+<div id="dashboard" class="hidden">
+
+<h1>Admin Dashboard</h1>
+<p class="subtitle">Manage your LUMIÈRE online store.</p>
+
+<div class="panel">
+<h2>Add New Product</h2>
+
+<form id="productForm">
+
+<label>Product Name</label>
+<input type="text" id="productName" required>
+
+<label>Price (PKR)</label>
+<input type="number" id="productPrice" min="1" required>
+
+<label>Product Image URL</label>
+<input type="url" id="productImage" required>
+
+<button type="submit">ADD PRODUCT</button>
+
+<p class="message" id="productMessage"></p>
+
+</form>
+</div>
+
+<div class="panel">
+<h2>All Products</h2>
+<div class="products" id="products">
+Loading products...
+</div>
+</div>
+
+<!-- ORDERS MANAGEMENT -->
+
+<div class="panel">
+<h2>Customer Orders</h2>
+
+<div class="orders-list" id="orders">
+Loading orders...
+</div>
+
+</div>
+
+<button id="logoutButton" style="margin-top:30px">
+LOGOUT
+</button>
+
+</div>
+</div>
+
+<script type="module">
+
+import { initializeApp } from "https://www.gstatic.com/firebasejs/13.5.0/firebase-app.js";
+
+import {
+getAuth,
+signInWithEmailAndPassword,
+onAuthStateChanged,
+signOut
+} from "https://www.gstatic.com/firebasejs/13.5.0/firebase-auth.js";
+
+import {
+getFirestore,
+collection,
+addDoc,
+onSnapshot,
+doc,
+updateDoc,
+deleteDoc,
+serverTimestamp
+} from "https://www.gstatic.com/firebasejs/13.5.0/firebase-firestore.js";
+
+
+const firebaseConfig = {
+apiKey: "AIzaSyC3gPsKRcrvKG3psHZ-4ixLJ2g_8U2fTmo",
+authDomain: "lumiere-store-2c348.firebaseapp.com",
+projectId: "lumiere-store-2c348",
+storageBucket: "lumiere-store-2c348.firebasestorage.app",
+messagingSenderId: "984674090643",
+appId: "1:984674090643:web:b7818c740eb7326651d766",
+measurementId: "G-1ZLVLS2H4E"
+};
+
+const ADMIN_UID = "wWmLcx9U62QTn4XTaep8SYAmtU12";
+
+const app = initializeApp(firebaseConfig);
+const auth = getAuth(app);
+const db = getFirestore(app);
+
+const loginPanel = document.getElementById("loginPanel");
+const dashboard = document.getElementById("dashboard");
+const productsContainer = document.getElementById("products");
+const ordersContainer = document.getElementById("orders");
+
+let unsubscribeProducts = null;
+let unsubscribeOrders = null;
+
+
+function showMessage(id,message){
+document.getElementById(id).textContent = message;
+}
+
+
+// LOGIN
+
+document.getElementById("loginForm").addEventListener("submit",async(e)=>{
+e.preventDefault();
+
+const email = document.getElementById("email").value;
+const password = document.getElementById("password").value;
+
+showMessage("loginMessage","Logging in...");
+
+try{
+await signInWithEmailAndPassword(auth,email,password);
+showMessage("loginMessage","");
+}
+catch(error){
+showMessage("loginMessage","Login failed. Please check your email and password.");
+console.error(error);
+}
+});
+
+
+// PRODUCTS DISPLAY
+
+function renderProducts(snapshot){
+
+productsContainer.innerHTML = "";
+
+if(snapshot.empty){
+productsContainer.textContent = "No products added yet.";
+return;
+}
+
+snapshot.forEach((productDoc)=>{
+
+const product = productDoc.data();
+
+const card = document.createElement("div");
+card.className = "card";
+
+const img = document.createElement("img");
+img.src = product.image || "";
+img.alt = product.name || "Product";
+
+const name = document.createElement("h3");
+name.textContent = product.name || "Unnamed Product";
+
+const price = document.createElement("p");
+price.className = "price";
+price.textContent = "Rs " + product.price;
+
+const editButton = document.createElement("button");
+editButton.textContent = "EDIT PRODUCT";
+editButton.addEventListener("click",()=>{
+editProduct(productDoc.id,product);
+});
+
+const deleteButton = document.createElement("button");
+deleteButton.textContent = "DELETE PRODUCT";
+deleteButton.className = "delete";
+deleteButton.addEventListener("click",()=>{
+deleteProduct(productDoc.id);
+});
+
+card.append(img,name,price,editButton,deleteButton);
+productsContainer.appendChild(card);
+
+});
+}
+
+
+// START PRODUCTS
+
+function startProducts(){
+
+if(unsubscribeProducts){
+unsubscribeProducts();
+}
+
+unsubscribeProducts = onSnapshot(
+collection(db,"products"),
+renderProducts,
+(error)=>{
+productsContainer.textContent = "Could not load products.";
+console.error(error);
+}
+);
+
+}
+
+
+// ADD PRODUCT
+
+document.getElementById("productForm").addEventListener("submit",async(e)=>{
+
+e.preventDefault();
+
+const name = document.getElementById("productName").value.trim();
+const price = Number(document.getElementById("productPrice").value);
+const image = document.getElementById("productImage").value.trim();
+
+if(!name || !Number.isFinite(price) || price <= 0){
+showMessage("productMessage","Enter a valid product name and price.");
+return;
+}
+
+if(!image.startsWith("https://") && !image.startsWith("http://")){
+showMessage("productMessage","Please enter a valid image URL.");
+return;
+}
+
+try{
+
+await addDoc(collection(db,"products"),{
+name,
+price,
+image,
+createdAt:serverTimestamp()
+});
+
+document.getElementById("productForm").reset();
+
+showMessage("productMessage","Product added successfully!");
+
+}
+catch(error){
+showMessage("productMessage","Could not add product.");
+console.error(error);
+}
+
+});
+
+
+// EDIT PRODUCT
+
+async function editProduct(id,product){
+
+const name = prompt("Enter new product name:",product.name);
+if(name === null) return;
+
+const price = prompt("Enter new product price:",product.price);
+if(price === null) return;
+
+const image = prompt("Enter new image URL:",product.image);
+if(image === null) return;
+
+const cleanName = name.trim();
+const cleanPrice = Number(price);
+const cleanImage = image.trim();
+
+if(!cleanName || !Number.isFinite(cleanPrice) || cleanPrice <= 0){
+alert("Please enter a valid name and price.");
+return;
+}
+
+if(!cleanImage.startsWith("https://") && !cleanImage.startsWith("http://")){
+alert("Please enter a valid image URL.");
+return;
+}
+
+try{
+
+await updateDoc(doc(db,"products",id),{
+name:cleanName,
+price:cleanPrice,
+image:cleanImage
+});
+
+alert("Product updated successfully!");
+
+}
+catch(error){
+alert("Could not update product.");
+console.error(error);
+}
+
+}
+
+
+// DELETE PRODUCT
+
+async function deleteProduct(id){
+
+if(!confirm("Are you sure you want to delete this product?")){
+return;
+}
+
+try{
+await deleteDoc(doc(db,"products",id));
+alert("Product deleted successfully!");
+}
+catch(error){
+alert("Could not delete product.");
+console.error(error);
+}
+
+}
+
+
+// ORDERS DISPLAY
+
+function renderOrders(snapshot){
+
+ordersContainer.innerHTML = "";
+
+if(snapshot.empty){
+ordersContainer.textContent = "No customer orders yet.";
+ordersContainer.className = "orders-list empty-message";
+return;
+}
+
+ordersContainer.className = "orders-list";
+
+const orderDocs = [];
+
+snapshot.forEach((orderDoc)=>{
+orderDocs.push({
+id:orderDoc.id,
+data:orderDoc.data()
+});
+});
+
+// Newest orders first
+orderDocs.reverse();
+
+orderDocs.forEach(({id,data})=>{
+
+const card = document.createElement("div");
+card.className = "order-card";
+
+const top = document.createElement("div");
+top.className = "order-top";
+
+const heading = document.createElement("h3");
+heading.textContent = "Customer Order";
+
+const status = document.createElement("span");
+status.className = data.status === "Completed"
+? "status completed"
+: "status";
+
+status.textContent = data.status || "Pending";
+
+top.append(heading,status);
+
+
+const info = document.createElement("div");
+info.className = "order-info";
+
+function addInfo(label,value){
+
+const line = document.createElement("div");
+line.textContent = label + ": " + (value ?? "Not provided");
+info.appendChild(line);
+
+}
+
+addInfo("Customer",data.name);
+addInfo("Phone",data.phone);
+addInfo("City",data.city);
+addInfo("Address",data.address);
+addInfo("Payment Method",data.payment);
+
+
+const productsBox = document.createElement("div");
+productsBox.className = "order-products";
+
+const productsHeading = document.createElement("strong");
+productsHeading.textContent = "Ordered Products";
+productsBox.appendChild(productsHeading);
+
+const productList = document.createElement("div");
+
+if(Array.isArray(data.products)){
+
+data.products.forEach((product)=>{
+
+const line = document.createElement("div");
+line.textContent =
+(product.name || "Product") +
+" - Rs " +
+(product.price ?? "N/A");
+
+productList.appendChild(line);
+
+});
+
+}else{
+
+productList.textContent = "Product details unavailable.";
+
+}
+
+productsBox.appendChild(productList);
+
+
+const total = document.createElement("div");
+total.className = "order-total";
+total.textContent = "Total: Rs " + (data.total ?? "N/A");
+
+
+const date = document.createElement("div");
+date.className = "order-info";
+
+let dateText = "Not available";
+
+if(data.date){
+const parsedDate = new Date(data.date);
+
+if(!Number.isNaN(parsedDate.getTime())){
+dateText = parsedDate.toLocaleString();
+}
+}
+
+date.textContent = "Order Date: " + dateText;
+
+
+card.append(top,info,productsBox,total,date);
+
+
+// MARK COMPLETED BUTTON
+
+if(data.status !== "Completed"){
+
+const completeButton = document.createElement("button");
+completeButton.className = "complete-btn";
+completeButton.textContent = "MARK AS COMPLETED";
+
+completeButton.addEventListener("click",async()=>{
+
+if(!confirm("Mark this order as completed?")){
+return;
+}
+
+completeButton.disabled = true;
+completeButton.textContent = "UPDATING...";
+
+try{
+
+await updateDoc(doc(db,"orders",id),{
+status:"Completed"
+});
+
+}
+catch(error){
+
+alert("Could not update order status.");
+console.error(error);
+
+completeButton.disabled = false;
+completeButton.textContent = "MARK AS COMPLETED";
+
+}
+
+});
+
+card.appendChild(completeButton);
+
+}
+
+ordersContainer.appendChild(card);
+
+});
+
+}
+
+
+// START ORDERS
+
+function startOrders(){
+
+if(unsubscribeOrders){
+unsubscribeOrders();
+}
+
+unsubscribeOrders = onSnapshot(
+collection(db,"orders"),
+renderOrders,
+(error)=>{
+ordersContainer.textContent = "Could not load orders. Check Firebase Rules.";
+console.error(error);
+}
+);
+
+}
+
+
+// AUTHENTICATION CHECK
+
+onAuthStateChanged(auth,async(user)=>{
+
+if(user && user.uid === ADMIN_UID){
+
+loginPanel.classList.add("hidden");
+dashboard.classList.remove("hidden");
+
+startProducts();
+startOrders();
+
+}
+else{
+
+if(unsubscribeProducts){
+unsubscribeProducts();
+unsubscribeProducts = null;
+}
+
+if(unsubscribeOrders){
+unsubscribeOrders();
+unsubscribeOrders = null;
+}
+
+dashboard.classList.add("hidden");
+loginPanel.classList.remove("hidden");
+
+if(user){
+await signOut(auth);
+}
+
+}
+
+});
+
+
+// LOGOUT
+
+document.getElementById("logoutButton").addEventListener("click",async()=>{
+
+try{
+await signOut(auth);
+}
+catch(error){
+console.error(error);
+alert("Logout failed.");
+}
+
+});
+
+</script>
+
+</body>
+</html>
